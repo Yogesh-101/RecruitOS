@@ -1,0 +1,57 @@
+team_name: "RecruitOS"
+
+primary_contact:
+  name: "Yogesh"
+  email: "yogesh@example.com"
+  phone: "+91-6305080611"
+
+team_members:
+  - name: "Yogesh"
+    email: "yogesh@example.com"
+    role: "Solo Participant"
+
+github_repo: "https://github.com/Yogesh-101/RecruitOS"
+
+sandbox_link: "https://huggingface.co/spaces/Yogesh-101/recruitos-ranker"
+
+reproduce_command: "python rank.py --candidates ./data/candidates.jsonl --out ./submission.csv"
+
+compute:
+  platform: "Linux x86_64"
+  cpu_cores: 8
+  ram_gb: 16
+  python_version: "3.11"
+  os: "Ubuntu Linux"
+  uses_gpu_for_inference: false
+  has_network_during_ranking: false
+  pre_computation_required: true
+  pre_computation_time_minutes: 30
+
+ai_tools_used:
+  - "Cursor"
+  - "Claude"
+
+ai_usage_summary: |
+  Used Cursor IDE with Claude for architecture discussion, code scaffolding,
+  and debugging. All ranking logic, weight tuning, and honeypot detection
+  strategies are original engineering work. No candidate data was sent to
+  any external LLM during ranking.
+
+methodology_summary: |
+  Intent-aware 4-stage funnel ranker (IntentRank). Stage 1: hard gates filter
+  by geography, title coherence, and JD disqualifiers to remove keyword-stuffers
+  and honeypots. Stage 2: hybrid recall combines BGE-small dense embeddings with
+  BM25 on career narratives (not skill lists) plus a Tier-5 rescue boost for
+  plain-language builders. Stage 3: multi-signal scorer fuses skill evidence
+  (endorsement + duration + assessment weighted), title/career trajectory,
+  JD alignment checklist, and a behavioral availability multiplier. Stage 4:
+  cross-encoder rerank on top-200 with ms-marco-MiniLM for final precision.
+  Reasoning is fact-extracted per candidate with honest gap acknowledgement.
+  Runtime: ~2.5 minutes on 8-core CPU with 16GB RAM.
+
+declarations:
+  read_submission_spec: true
+  code_is_original_work: true
+  no_collusion: true
+  honeypot_check_done: true
+  reproduction_tested: true

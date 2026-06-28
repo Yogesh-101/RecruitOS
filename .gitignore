@@ -1,0 +1,10 @@
+data/
+artifacts/*.npy
+artifacts/*.json
+__pycache__/
+*.pyc
+.env
+*.egg-info/
+dist/
+build/
+.venv/

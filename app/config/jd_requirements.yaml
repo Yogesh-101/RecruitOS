@@ -1,0 +1,118 @@
+role:
+  title: "Senior AI Engineer — Founding Team"
+  company: "Redrob AI"
+  locations: ["Pune", "Noida"]
+  work_mode: "hybrid"
+  yoe_range: [5, 9]
+  country: "India"
+
+must_have_skills:
+  - concept: "embeddings_retrieval"
+    keywords: ["embedding", "sentence-transformer", "BGE", "E5", "dense retrieval", "semantic search", "vector search"]
+    career_patterns: ["embedding", "retrieval", "semantic search", "dense retrieval", "vector search", "candidate matching"]
+  - concept: "vector_db"
+    keywords: ["Pinecone", "Weaviate", "Qdrant", "Milvus", "OpenSearch", "Elasticsearch", "FAISS", "pgvector", "vector database", "vector store"]
+    career_patterns: ["vector", "index", "search infrastructure", "hybrid search"]
+  - concept: "ranking_eval"
+    keywords: ["NDCG", "MRR", "MAP", "ranking", "learning to rank", "A/B test", "evaluation framework"]
+    career_patterns: ["ranking", "relevance", "NDCG", "MRR", "MAP", "A/B test", "offline-online", "evaluation"]
+  - concept: "python_production"
+    keywords: ["Python"]
+    career_patterns: ["production", "deployed", "shipped", "pipeline", "service"]
+  - concept: "llm_ml"
+    keywords: ["LLM", "NLP", "transformer", "fine-tuning", "PyTorch", "TensorFlow", "deep learning"]
+    career_patterns: ["LLM", "fine-tun", "transformer", "language model", "NLP", "deep learning"]
+
+nice_to_have_skills:
+  - concept: "finetuning"
+    keywords: ["LoRA", "QLoRA", "PEFT", "fine-tuning"]
+  - concept: "ltr"
+    keywords: ["XGBoost", "LightGBM", "learning to rank", "LTR"]
+  - concept: "hrtech"
+    keywords: ["recruiting", "talent", "HR-tech", "hiring", "ATS"]
+  - concept: "distributed"
+    keywords: ["distributed", "Kubernetes", "Docker", "inference optimization", "model serving"]
+  - concept: "oss"
+    keywords: ["open-source", "contributor", "GitHub"]
+
+disqualifier_signals:
+  research_only:
+    positive: ["research", "PhD", "published", "paper", "academic", "lab"]
+    negative: ["production", "deploy", "ship", "serve", "pipeline", "user"]
+  langchain_only:
+    marker: ["LangChain", "langchain"]
+    must_also_have_count: 2
+    must_also_have: ["PyTorch", "TensorFlow", "FAISS", "Milvus", "embedding", "retrieval", "ranking", "vector"]
+  title_hopper:
+    min_roles: 4
+    max_avg_tenure_months: 14
+
+high_value_titles:
+  - "Senior AI Engineer"
+  - "AI Engineer"
+  - "Applied ML Engineer"
+  - "ML Engineer"
+  - "Machine Learning Engineer"
+  - "Staff Machine Learning Engineer"
+  - "Lead AI Engineer"
+  - "Senior NLP Engineer"
+  - "NLP Engineer"
+  - "Senior Data Scientist"
+  - "Data Scientist"
+  - "Research Engineer"
+  - "Applied Scientist"
+  - "Senior ML Engineer"
+  - "MLOps Engineer"
+
+trap_titles:
+  - "HR Manager"
+  - "Accountant"
+  - "Civil Engineer"
+  - "Mechanical Engineer"
+  - "Sales Executive"
+  - "Customer Support"
+  - "Content Writer"
+  - "Graphic Designer"
+  - "Marketing Manager"
+  - "Operations Manager"
+
+tier1_cities:
+  - "Pune"
+  - "Noida"
+  - "Gurgaon"
+  - "Gurugram"
+  - "Delhi"
+  - "Bangalore"
+  - "Bengaluru"
+  - "Hyderabad"
+  - "Mumbai"
+  - "Chennai"
+  - "Kolkata"
+
+shipper_patterns:
+  - "shipped"
+  - "production"
+  - "deployed"
+  - "launched"
+  - "A/B test"
+  - "real user"
+  - "end-to-end"
+  - "live system"
+  - "pipeline"
+  - "served"
+  - "scale"
+  - "latency"
+  - "throughput"
+  - "SLA"
+  - "monitoring"
+  - "index refresh"
+  - "embedding drift"
+
+jd_summary: |
+  Senior AI Engineer for Redrob AI's founding team. Owns the intelligence layer:
+  ranking, retrieval, and matching systems for a talent platform. Must have
+  production experience with embeddings-based retrieval, vector databases,
+  strong Python, and ranking evaluation frameworks (NDCG, MRR, MAP).
+  Needs a shipper mindset — willing to build and iterate fast with real users.
+  Located in or willing to relocate to Pune/Noida, India. Hybrid work mode.
+  5-9 years of experience, tilting toward builder over researcher.
