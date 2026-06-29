@@ -1,18 +1,15 @@
 """
 RecruitOS IntentRank — HuggingFace Spaces Demo (Gradio).
-Upload a small JSONL/JSON of candidates and see ranked results with reasoning.
+Upload candidates in JSON, JSONL, CSV, PDF, TXT, or Excel and see ranked results.
 """
 
 import json
 import time
-import tempfile
 import sys
 from pathlib import Path
 
 import gradio as gr
-import numpy as np
 
-# Resolve project root (repo root or app-only HF Space)
 APP_DIR = Path(__file__).resolve().parent
 ROOT = APP_DIR.parent if (APP_DIR.parent / "src").exists() else APP_DIR
 sys.path.insert(0, str(ROOT))
@@ -24,43 +21,45 @@ from src.features import skill_evidence_score, title_career_score, jd_alignment_
 from src.behavioral import behavioral_multiplier
 from src.honeypot import honeypot_score
 from src.reasoning import generate_reasoning
+from src.file_loader import load_candidates_from_upload, SUPPORTED_EXTENSIONS
 
 
 def rank_candidates(file_obj):
     """Run the full pipeline on uploaded candidates (small set, no precompute needed)."""
     if file_obj is None:
-        return "Please upload a candidates file (JSON or JSONL).", None
+        return (
+            "Please upload a file (JSON, JSONL, CSV, PDF, TXT, or Excel).",
+            None,
+        )
 
     start = time.time()
+    try:
+        candidates, load_note = load_candidates_from_upload(file_obj)
+    except (ValueError, json.JSONDecodeError) as exc:
+        return f"Could not read upload: {exc}", None
+
+    if not candidates:
+        return "No candidates found in uploaded file(s).", None
+
     config_path = APP_DIR / "config" / "jd_requirements.yaml"
     if not config_path.exists():
         config_path = ROOT / "config" / "jd_requirements.yaml"
     config = load_config(str(config_path))
     jd_text = build_jd_text(config)
-
-    # Read candidates
-    content = Path(file_obj).read_text()
-    if content.strip().startswith("["):
-        candidates = json.loads(content)
-    else:
-        candidates = [json.loads(line) for line in content.strip().split("\n") if line.strip()]
-
     n = len(candidates)
 
-    # Inline embedding for small sets
     from sentence_transformers import SentenceTransformer, CrossEncoder
+    from src.models_config import EMBEDDING_MODEL, CROSS_ENCODER_MODEL
 
-    embed_model = SentenceTransformer("BAAI/bge-small-en-v1.5")
-    cross_model = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2", max_length=512)
+    embed_model = SentenceTransformer(EMBEDDING_MODEL)
+    cross_model = CrossEncoder(CROSS_ENCODER_MODEL, max_length=512)
 
     documents = [build_candidate_document(c) for c in candidates]
     embeddings = embed_model.encode(documents, normalize_embeddings=True)
     jd_emb = embed_model.encode([jd_text], normalize_embeddings=True)[0]
 
-    # Stage 1: Gates
     gate_scores = {c["candidate_id"]: apply_gates(c, config) for c in candidates}
 
-    # Stage 2+3: Combined scoring
     dense_scores = embeddings @ jd_emb
     results = []
     for i, c in enumerate(candidates):
@@ -85,8 +84,7 @@ def rank_candidates(file_obj):
 
     results.sort(key=lambda x: (-x[1], x[0]))
 
-    # Cross-encoder rerank top-50
-    top50 = results[:min(50, len(results))]
+    top50 = results[: min(50, len(results))]
     if top50:
         pairs = [(jd_text[:500], build_candidate_document(r[2])[:500]) for r in top50]
         rerank_scores = cross_model.predict(pairs)
@@ -103,7 +101,6 @@ def rank_candidates(file_obj):
     else:
         top_results = top50
 
-    # Build display table
     rows = []
     for rank_idx, (cid, score, c) in enumerate(top_results[:100]):
         reason = generate_reasoning(c, rank_idx)
@@ -119,8 +116,9 @@ def rank_candidates(file_obj):
         ])
 
     elapsed = time.time() - start
-    summary = f"Ranked {len(top_results)} of {n} candidates in {elapsed:.1f}s"
-
+    summary = (
+        f"Ranked {len(top_results)} of {n} candidates in {elapsed:.1f}s. {load_note}"
+    )
     return summary, rows
 
 
@@ -129,15 +127,24 @@ ARCHITECTURE = """
 
 **4-stage funnel that thinks like a senior recruiter, not a keyword counter.**
 
-1. **Hard Gates** — Geography, title coherence, disqualifiers (research-only, LangChain-only, title-hopper), availability
-2. **Hybrid Recall** — BGE-small embeddings + BM25 on career narratives (not skill lists) + Tier-5 rescue boost
-3. **Multi-Signal Scorer** — Skill evidence (endorsement × duration × assessment), title/career trajectory, JD alignment checklist, behavioral availability multiplier
-4. **Cross-Encoder Rerank** — ms-marco-MiniLM pairwise scoring blended with Stage 3
+1. **Hard Gates** — Geography, title coherence, disqualifiers, availability
+2. **Hybrid Recall** — Dense embeddings + BM25 on career narratives + Tier-5 rescue boost
+3. **Multi-Signal Scorer** — Skill evidence, title/career trajectory, JD alignment, behavioral multiplier
+4. **Cross-Encoder Rerank** — Pairwise scoring blended with Stage 3
 
-**Anti-trap design:** Keyword-stuffed profiles (e.g., HR Manager with 10 AI skills) are caught by title coherence gates.
-Plain-language builders who don't use buzzwords are rescued by career narrative analysis.
-~80 honeypots are filtered by cross-field consistency checks.
+## Supported uploads
+
+| Format | Use case |
+|--------|----------|
+| `.json` / `.jsonl` | Full Redrob candidate pool (best results) |
+| `.csv` / `.tsv` | Spreadsheet export with columns: `candidate_id`, `headline`, `summary`, `current_title`, `skills`, `years_of_experience`, `location` |
+| `.pdf` | Resume / CV — text extracted into a single candidate profile |
+| `.txt` | Plain-text resume |
+| `.xlsx` | Excel roster with same columns as CSV |
+
+Upload multiple files at once (e.g. several PDF resumes) to rank them together.
 """
+
 
 def rank_sample():
     sample = APP_DIR / "data" / "sample_candidates.json"
@@ -146,13 +153,23 @@ def rank_sample():
     return rank_candidates(str(sample))
 
 
+ACCEPTED_TYPES = sorted(SUPPORTED_EXTENSIONS)
+
 with gr.Blocks(title="RecruitOS IntentRank", theme=gr.themes.Soft()) as demo:
     gr.Markdown("# RecruitOS IntentRank")
-    gr.Markdown("Upload a candidates JSON/JSONL file to see AI-powered ranking with explanations.")
+    gr.Markdown(
+        "Upload candidates as **JSON, JSONL, CSV, PDF, TXT, or Excel** "
+        "to see AI-powered ranking with explanations."
+    )
 
     with gr.Row():
         with gr.Column(scale=1):
-            file_input = gr.File(label="Upload Candidates (JSON or JSONL)", file_types=[".json", ".jsonl"])
+            file_input = gr.File(
+                label="Upload candidate file(s)",
+                file_types=ACCEPTED_TYPES,
+                file_count="multiple",
+                type="filepath",
+            )
             run_btn = gr.Button("Rank Candidates", variant="primary")
             sample_btn = gr.Button("Run on bundled sample (50 candidates)")
             summary_output = gr.Textbox(label="Summary", interactive=False)
@@ -163,7 +180,7 @@ with gr.Blocks(title="RecruitOS IntentRank", theme=gr.themes.Soft()) as demo:
                 wrap=True,
             )
 
-    with gr.Accordion("Architecture", open=False):
+    with gr.Accordion("Architecture & supported formats", open=False):
         gr.Markdown(ARCHITECTURE)
 
     run_btn.click(fn=rank_candidates, inputs=[file_input], outputs=[summary_output, results_table])

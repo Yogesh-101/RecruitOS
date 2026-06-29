@@ -14,8 +14,9 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 
-# 2. Link challenge data (or place candidates.jsonl in data/)
-ln -s /path/to/candidates.jsonl data/candidates.jsonl
+# 2. Link challenge data
+chmod +x scripts/setup_data.sh
+./scripts/setup_data.sh
 
 # 3. Precompute embeddings (one-time, ~30 min on 8-core CPU)
 python scripts/precompute.py --candidates data/candidates.jsonl --out artifacts/
@@ -24,7 +25,8 @@ python scripts/precompute.py --candidates data/candidates.jsonl --out artifacts/
 python rank.py --candidates data/candidates.jsonl --out submission.csv
 
 # 5. Validate format
-python /path/to/validate_submission.py submission.csv
+python scripts/validate_submission.py submission.csv
+python scripts/proxy_validate.py submission.csv --candidates data/candidates.jsonl
 ```
 
 ## Architecture
@@ -135,37 +137,47 @@ RecruitOS/
 
 ## HuggingFace Spaces Demo
 
-Interactive demo at: `https://huggingface.co/spaces/Yogesh-101/recruitos-ranker`
+Interactive demo at: `https://huggingface.co/spaces/Neo-01/recruitos-ranker`
 
 ### Deploy to HuggingFace Spaces
 
 ```bash
-# From repo root — upload app/ folder as a Gradio Space
-# Required files in the Space repo:
-#   app.py, requirements.txt, README.md, config/jd_requirements.yaml
-#   data/sample_candidates.json, src/ (full module)
+source .venv/bin/activate
+pip install -U huggingface_hub
 
-huggingface-cli upload Yogesh-101/recruitos-ranker app/ --repo-type space
+# One-time login (creates token at https://huggingface.co/settings/tokens)
+hf auth login
+
+# Deploy app/ to your Space
+./scripts/deploy_hf_space.sh
+# Or manually:
+hf repos create recruitos-ranker --type space --space-sdk gradio
+hf upload recruitos-ranker app/ . --repo-type space
+# (uses your logged-in HF username automatically)
 ```
 
 In the Space, click **Run on bundled sample (50 candidates)** or upload `sample_candidates.json`.
 
-## Submission
+## Submission checklist
+
+| Item | Location |
+|------|----------|
+| Code | https://github.com/Yogesh-101/RecruitOS |
+| Ranked CSV | `submission.csv` (top 100) |
+| Metadata | `submission_metadata.yaml` |
+| Sandbox | https://huggingface.co/spaces/Neo-01/recruitos-ranker |
+| Reproduce | `python scripts/precompute.py ... && python rank.py ...` |
 
 ```bash
-# Full pipeline (uses precomputed artifacts if present)
-python rank.py --candidates ./data/candidates.jsonl --out ./submission.csv
-
-# Or run ranking + validation in one step
-python scripts/run_and_validate.py
+# Full reproduce + validate
+./scripts/setup_data.sh
+python scripts/precompute.py --candidates data/candidates.jsonl --out artifacts/
+python rank.py --candidates data/candidates.jsonl --out submission.csv
+python scripts/validate_submission.py submission.csv
+python scripts/proxy_validate.py submission.csv
 ```
 
-Validate format with the official validator:
-
-```bash
-python /path/to/validate_submission.py submission.csv
-python scripts/proxy_validate.py submission.csv --candidates data/candidates.jsonl
-```
+Rename `submission.csv` to your portal participant ID (e.g. `team_xxx.csv`) before upload if required.
 
 See `submission_metadata.yaml` for team info, compute environment, and methodology summary.
 

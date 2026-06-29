@@ -2,25 +2,25 @@ team_name: "RecruitOS"
 
 primary_contact:
   name: "Yogesh"
-  email: "yogesh@example.com"
+  email: "yogeshmacharla19@gmail.com"
   phone: "+91-6305080611"
 
 team_members:
   - name: "Yogesh"
-    email: "yogesh@example.com"
+    email: "yogeshmacharla19@gmail.com"
     role: "Solo Participant"
 
 github_repo: "https://github.com/Yogesh-101/RecruitOS"
 
-sandbox_link: "https://huggingface.co/spaces/Yogesh-101/recruitos-ranker"
+sandbox_link: "https://huggingface.co/spaces/Neo-01/recruitos-ranker"
 
-reproduce_command: "python rank.py --candidates ./data/candidates.jsonl --out ./submission.csv"
+reproduce_command: "python scripts/precompute.py --candidates data/candidates.jsonl --out artifacts/ && python rank.py --candidates data/candidates.jsonl --out submission.csv"
 
 compute:
   platform: "Linux x86_64"
   cpu_cores: 8
   ram_gb: 16
-  python_version: "3.11"
+  python_version: "3.12"
   os: "Ubuntu Linux"
   uses_gpu_for_inference: false
   has_network_during_ranking: false
@@ -40,14 +40,14 @@ ai_usage_summary: |
 methodology_summary: |
   Intent-aware 4-stage funnel ranker (IntentRank). Stage 1: hard gates filter
   by geography, title coherence, and JD disqualifiers to remove keyword-stuffers
-  and honeypots. Stage 2: hybrid recall combines BGE-small dense embeddings with
-  BM25 on career narratives (not skill lists) plus a Tier-5 rescue boost for
+  and honeypots. Stage 2: hybrid recall combines all-MiniLM-L6-v2 dense embeddings
+  with BM25 on career narratives (not skill lists) plus a Tier-5 rescue boost for
   plain-language builders. Stage 3: multi-signal scorer fuses skill evidence
   (endorsement + duration + assessment weighted), title/career trajectory,
   JD alignment checklist, and a behavioral availability multiplier. Stage 4:
   cross-encoder rerank on top-200 with ms-marco-MiniLM for final precision.
   Reasoning is fact-extracted per candidate with honest gap acknowledgement.
-  Runtime: ~2.5 minutes on 8-core CPU with 16GB RAM.
+  Runtime: ~90 seconds ranking with precomputed artifacts; ~30 min first-time precompute.
 
 declarations:
   read_submission_spec: true

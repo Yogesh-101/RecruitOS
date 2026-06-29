@@ -6,11 +6,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VALIDATOR = Path(
-    "/home/yogesh/Documents/[PUB] India_runs_data_and_ai_challenge"
-    "/[PUB] India_runs_data_and_ai_challenge/India_runs_data_and_ai_challenge"
-    "/validate_submission.py"
-)
+VALIDATOR = ROOT / "scripts" / "validate_submission.py"
 
 
 def main():

@@ -8,11 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-VALIDATOR = Path(
-    "/home/yogesh/Documents/[PUB] India_runs_data_and_ai_challenge"
-    "/[PUB] India_runs_data_and_ai_challenge/India_runs_data_and_ai_challenge"
-    "/validate_submission.py"
-)
+VALIDATOR = Path(__file__).resolve().parent.parent / "scripts" / "validate_submission.py"
 
 
 def _import_validator():
@@ -23,12 +19,14 @@ def _import_validator():
     return mod
 
 
-def test_sample_submission_valid():
-    """Official sample submission should pass format validation."""
+def test_submission_csv_valid():
+    """Project submission.csv should pass format validation."""
     mod = _import_validator()
-    sample = VALIDATOR.parent / "sample_submission.csv"
-    errors = mod.validate_submission(str(sample))
-    assert errors == [], f"Sample submission errors: {errors}"
+    submission = Path(__file__).resolve().parent.parent / "submission.csv"
+    if not submission.exists():
+        pytest.skip("submission.csv not present")
+    errors = mod.validate_submission(str(submission))
+    assert errors == [], f"Submission errors: {errors}"
 
 
 def test_output_monotonic_scores(tmp_path):
