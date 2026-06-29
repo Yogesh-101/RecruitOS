@@ -3,7 +3,9 @@ data/*
 artifacts/*.npy
 artifacts/*.json
 __pycache__/
+.pytest_cache/
 *.pyc
+artifacts_sample/
 .env
 *.egg-info/
 dist/
